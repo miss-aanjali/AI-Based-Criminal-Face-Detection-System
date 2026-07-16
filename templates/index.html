@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Criminal Detection Dashboard</title>
+    <!-- Modern Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-gradient-1: #020617;
+            --bg-gradient-2: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --camera-border: rgba(16, 185, 129, 0.4);
+            --glow-color: rgba(16, 185, 129, 0.3);
+            --accent: #10b981;
+            --accent-danger: #ef4444;
+            --card-hover: rgba(30, 41, 59, 0.8);
+            --blob-1: #10b98122;
+            --blob-2: #3b82f622;
+        }
+
+        [data-theme="light"] {
+            --bg-gradient-1: #f8fafc;
+            --bg-gradient-2: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: rgba(0, 0, 0, 0.05);
+            --camera-border: rgba(16, 185, 129, 0.5);
+            --glow-color: rgba(16, 185, 129, 0.2);
+            --accent: #059669;
+            --accent-danger: #dc2626;
+            --card-hover: rgba(255, 255, 255, 0.9);
+            --blob-1: #10b98111;
+            --blob-2: #3b82f611;
+        }
+
+        body {
+            background: var(--bg-gradient-1);
+            background: radial-gradient(circle at top left, var(--bg-gradient-2), var(--bg-gradient-1));
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+            position: relative;
+        }
+
+        /* Abstract Background Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            border-radius: 50%;
+            animation: move-blob 15s infinite alternate ease-in-out;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: var(--blob-1); }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: var(--blob-2); animation-delay: -5s; }
+
+        @keyframes move-blob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 10%) scale(1.1); }
+        }
+
+        .header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(90deg, var(--accent), #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Glassmorphism Cards */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px var(--glass-shadow);
+            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .glass:hover {
+            background: var(--card-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--glass-shadow);
+        }
+
+        .glass-header {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Camera Frame */
+        .camera-wrapper {
+            position: relative;
+            padding-top: 5px;
+        }
+
+        .camera-box {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--camera-border);
+            box-shadow: 0 0 15px var(--glow-color);
+            position: relative;
+            background: #000;
+            aspect-ratio: 16/9;
+            max-height: 40vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px; /* Slightly less than parent */
+        }
+        
+        .camera-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(16,185,129,0.05) 100%);
+            pointer-events: none;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* Scanning Line Animation */
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+            opacity: 0.5;
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Badges & Indicators */
+        .badge-live {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            animation: pulse-soft 2s infinite;
+        }
+        .badge-live i { font-size: 6px; }
+
+        @keyframes pulse-soft {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Status Light */
+        .alert-light {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            margin: 0 auto;
+            box-shadow: 0 0 15px var(--accent);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .alert-light::after {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px;
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.6);
+            filter: blur(2px);
+        }
+
+        .blink-red {
+            background-color: var(--accent-danger) !important;
+            box-shadow: 0 0 20px var(--accent-danger), 0 0 40px var(--accent-danger) !important;
+            animation: blinker 0.8s cubic-bezier(0.5, 0, 1, 1) infinite alternate;
+        }
+
+        @keyframes blinker {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        /* Status Box */
+        .status-box {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .status-box.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px var(--glass-shadow);
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            background: var(--card-hover);
+        }
+
+        /* Stats */
+        .stat-card {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            border-radius: 14px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+        }
+        [data-theme="light"] .stat-card {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .stat-card h4 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 2px 0 0 0;
+            color: var(--text-primary);
+        }
+        .stat-card small {
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.7rem;
+        }
+
+        /* Logs Container */
+        .log-container {
+            max-height: 150px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .log-container::-webkit-scrollbar { width: 5px; }
+        .log-container::-webkit-scrollbar-track { background: transparent; }
+        .log-container::-webkit-scrollbar-thumb { background: var(--text-secondary); border-radius: 3px; }
+
+        #logList li {
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--accent);
+            animation: slideIn 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+        [data-theme="light"] #logList li {
+            background: rgba(0,0,0,0.03);
+        }
+        #logList li.log-danger {
+            border-left-color: var(--accent-danger);
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+        .status-line i { color: var(--accent); }
+
+        .footer {
+            text-align: center;
+            padding: 1rem 0 0.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+    </style>
+</head>
+
+<body id="mainBody">
+
+    <!-- Background Decoration -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Fluid container, tighter padding -->
+    <div class="container-fluid px-lg-5 py-2">
+
+        <!-- Header -->
+        <div class="header-wrapper">
+            <h1 class="title"><i class="fa-solid fa-shield-halved me-2"></i>AI-Powered Criminal Detection Dashboard</h1>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+
+            <!-- MAIN FEED COLUMN -->
+            <div class="col-lg-7 d-flex flex-column gap-3">
+
+                <!-- CAMERA CARD -->
+                <div class="glass p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="glass-header">
+                            <i class="fa-solid fa-camera"></i> Surveillance Feed
+                        </div>
+                        <span class="badge-live"><i class="fa-solid fa-circle"></i> LIVE</span>
+                    </div>
+
+                    <div class="camera-wrapper">
+                        <div class="camera-box">
+                            <div class="scan-line"></div>
+                            <img src="{{ url_for('video_feed') }}" alt="Surveillance Video Feed">
+                            <div class="camera-overlay"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DETECTION OVERVIEW -->
+                <div class="glass p-3 flex-grow-1">
+                    <div class="glass-header mb-3">
+                        <i class="fa-solid fa-chart-pie"></i> Activity Overview
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-between">
+                        <div class="stat-card">
+                            <small>Criminals Detected</small>
+                            <h4 id="criminalCount">0</h4>
+                        </div>
+                        <div class="stat-card">
+                            <small>Unknown Faces</small>
+                            <h4 id="unknownCount">0</h4>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SIDE PANEL COLUMN -->
+            <div class="col-lg-5 d-flex flex-column gap-3">
+
+                <!-- MAIN STATUS PANEL -->
+                <div class="glass p-3">
+                    <div class="glass-header mb-3">
+                        <i class="fa-solid fa-microchip"></i> System Status
+                    </div>
+
+                    <div class="status-line"><i class="fa-solid fa-check-circle"></i> CNN Model Loaded</div>
+                    <div class="status-line"><i class="fa-solid fa-check-circle"></i> Real-time Detection Active</div>
+                    <div class="status-line"><i class="fa-solid fa-server"></i> Flask Backend Connected</div>
+
+                    <hr style="opacity: 0.1; margin: 12px 0;">
+
+                    <div class="mb-2">
+                        <span style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Current Target</span>
+                        <div style="font-size: 1.35rem; font-weight: 700; color: var(--text-primary); margin-top: 3px;">
+                            <i class="fa-solid fa-user-shield me-2" style="color: var(--accent);"></i> 
+                            <span id="detectedName">UNKNOWN</span>
+                        </div>
+                    </div>
+
+                    <!-- ALERT STATUS LIGHT -->
+                    <div class="d-flex align-items-center justify-content-center gap-3 my-3">
+                        <div id="alertLight" class="alert-light"></div>
+                    </div>
+
+                    <!-- STATUS MESSAGE BOX -->
+                    <div id="statusLight" class="status-box">
+                        <i class="fa-solid fa-shield-check"></i> SECURE / SAFE
+                    </div>
+                    
+                </div>
+
+                <!-- LOGS PANEL -->
+                <div class="glass p-3">
+                    <div class="glass-header mb-2">
+                        <i class="fa-solid fa-list-ul"></i> Detection Log
+                    </div>
+                    <div class="log-container">
+                        <ul id="logList" style="list-style:none; padding:0; margin:0;">
+                            <!-- Logs will be injected here -->
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <i class="fa-solid fa-code me-1"></i> Custom CNN Architecture • AI Surveillance Demo System
+        </div>
+
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        const toggleBtn = document.getElementById('themeToggle');
+        const rootHtml = document.documentElement;
+        const icon = toggleBtn.querySelector('i');
+
+        // Check local storage or system preference
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        rootHtml.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        toggleBtn.addEventListener('click', () => {
+            const currentTheme = rootHtml.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            rootHtml.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            if(theme === 'dark') {
+                icon.className = 'fa-solid fa-sun';
+            } else {
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        // Detection Logic
+        let criminalCount = 0;
+        let unknownCount = 0;
+        let lastStatus = "";
+
+        function addLog(text, isDanger) {
+            let li = document.createElement("li");
+            let timeStr = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' });
+            
+            li.innerHTML = `<strong>${timeStr}</strong> &mdash; ${text}`;
+            if(isDanger) li.classList.add('log-danger');
+            
+            document.getElementById("logList").prepend(li);
+        }
+
+        function updateDashboard() {
+            fetch('/status')
+            .then(res => res.text())
+            .then(name => {
+                name = name.trim().toUpperCase();
+
+                // Handle missing image failure fallback
+                if(name.includes("<HTML>")) return;
+
+                document.getElementById("detectedName").innerText = name;
+
+                const statusBox = document.getElementById("statusLight");
+                const alertLight = document.getElementById("alertLight");
+
+                if(name === "UNKNOWN") {
+                    statusBox.innerHTML = '<i class="fa-solid fa-shield-check"></i> SECURE / SAFE';
+                    statusBox.classList.remove('danger');
+                    alertLight.classList.remove("blink-red");
+                } else {
+                    statusBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation pulse"></i> CRIMINAL DETECTED';
+                    statusBox.classList.add('danger');
+                    alertLight.classList.add("blink-red");
+                }
+
+                if(name !== lastStatus && name !== "") {
+                    if(name !== "UNKNOWN") {
+                        criminalCount++;
+                        document.getElementById("criminalCount").innerText = criminalCount;
+                        addLog(`<span class="text-danger"><i class="fa-solid fa-user-secret"></i> ${name} detected</span>`, true);
+                    } else {
+                        unknownCount++;
+                        document.getElementById("unknownCount").innerText = unknownCount;
+                        addLog(`<i class="fa-solid fa-user"></i> Unknown face scanned`, false);
+                    }
+                    lastStatus = name;
+                }
+            })
+            .catch(err => console.log('Status check failed:', err));
+        }
+
+        // Add a pulsing effect to danger icon
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes pulseIcon {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.2); }
+                100% { transform: scale(1); }
+            }
+            .pulse { animation: pulseIcon 1s infinite; }
+        `;
+        document.head.appendChild(styleSheet);
+
+        setInterval(updateDashboard, 1000);
+        
+        // Initial log
+        addLog(`<i class="fa-solid fa-power-off"></i> System Initialized`, false);
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Virtual Environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Model checkpoints (optional)
+*.ckpt
+
+# Logs
+*.log
+
+# Dataset (optional - if large)
+dataset/
+
+# Numpy files (optional)
+X.npy
+y.npy
